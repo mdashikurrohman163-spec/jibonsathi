@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JibonSathi</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;
+  color:#172033;
+}
+header{
+  background:#2563eb;
+  color:white;
+  padding:25px 18px;
+  text-align:center;
+  border-radius:0 0 22px 22px;
+}
+main{padding:18px;max-width:600px;margin:auto}
+.card{
+  background:white;
+  padding:18px;
+  border-radius:15px;
+  margin:15px 0;
+  box-shadow:0 3px 12px #0001;
+}
+button{
+  background:#2563eb;
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:9px;
+  font-size:15px;
+  cursor:pointer;
+}
+input{
+  width:100%;
+  padding:13px;
+  border:1px solid #ccc;
+  border-radius:9px;
+  margin:8px 0;
+  font-size:16px;
+}
+li{padding:10px;border-bottom:1px solid #eee}
+footer{text-align:center;padding:20px;color:#64748b}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>❤️ JibonSathi</h1>
+  <p id="welcome">আপনার প্রতিদিনের সঙ্গী</p>
+  <button onclick="changeLang()">বাংলা / English</button>
+</header>
+
+<main>
+  <div class="card">
+    <h2 id="title">স্বাগতম!</h2>
+    <p id="description">আপনার দৈনন্দিন কাজগুলো এখানে লিখে রাখুন।</p>
+  </div>
+
+  <div class="card">
+    <h3 id="taskTitle">📝 আমার কাজের তালিকা</h3>
+    <input id="taskInput" placeholder="আজ কী কাজ করবেন?">
+    <button onclick="addTask()" id="addButton">কাজ যোগ করুন</button>
+    <ul id="taskList"></ul>
+  </div>
+</main>
+
+<footer>
+  © 2026 JibonSathi
+</footer>
+
+<script>
+let english = false;
+
+function addTask(){
+  const input = document.getElementById("taskInput");
+  if(!input.value.trim()) return;
+
+  const li = document.createElement("li");
+  li.textContent = input.value;
+  document.getElementById("taskList").appendChild(li);
+  input.value = "";
+}
+
+function changeLang(){
+  english = !english;
+
+  document.getElementById("welcome").textContent =
+    english ? "Your Daily Companion" : "আপনার প্রতিদিনের সঙ্গী";
+
+  document.getElementById("title").textContent =
+    english ? "Welcome!" : "স্বাগতম!";
+
+  document.getElementById("description").textContent =
+    english ? "Keep your daily tasks here." :
+    "আপনার দৈনন্দিন কাজগুলো এখানে লিখে রাখুন।";
+
+  document.getElementById("taskTitle").textContent =
+    english ? "📝 My Task List" : "📝 আমার কাজের তালিকা";
+
+  document.getElementById("taskInput").placeholder =
+    english ? "What will you do today?" : "আজ কী কাজ করবেন?";
+
+  document.getElementById("addButton").textContent =
+    english ? "Add Task" : "কাজ যোগ করুন";
+}
+</script>
+
+</body>
+</html>
