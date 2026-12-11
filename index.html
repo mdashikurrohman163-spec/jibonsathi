@@ -8,109 +8,171 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f1f5f9;
-  color:#172033;
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#172033;
 }
 header{
-  background:#2563eb;
-  color:white;
-  padding:25px 18px;
-  text-align:center;
-  border-radius:0 0 22px 22px;
+ background:#2563eb;
+ color:white;
+ text-align:center;
+ padding:35px 15px;
+ border-radius:0 0 35px 35px;
 }
-main{padding:18px;max-width:600px;margin:auto}
+header h1{font-size:34px;margin:10px}
+header p{font-size:18px}
+#language{
+ padding:10px 20px;
+ border:0;
+ border-radius:10px;
+ background:white;
+ color:#2563eb;
+ font-size:16px;
+}
+main{max-width:650px;margin:25px auto;padding:12px}
 .card{
-  background:white;
-  padding:18px;
-  border-radius:15px;
-  margin:15px 0;
-  box-shadow:0 3px 12px #0001;
-}
-button{
-  background:#2563eb;
-  color:white;
-  border:0;
-  padding:12px 18px;
-  border-radius:9px;
-  font-size:15px;
-  cursor:pointer;
+ background:white;
+ padding:25px;
+ border-radius:22px;
+ margin-bottom:22px;
+ box-shadow:0 5px 18px #00000010;
 }
 input{
-  width:100%;
-  padding:13px;
-  border:1px solid #ccc;
-  border-radius:9px;
-  margin:8px 0;
-  font-size:16px;
+ width:100%;
+ padding:16px;
+ border:2px solid #ddd;
+ border-radius:12px;
+ font-size:17px;
+ margin:12px 0;
 }
-li{padding:10px;border-bottom:1px solid #eee}
-footer{text-align:center;padding:20px;color:#64748b}
+button{cursor:pointer}
+.add{
+ background:#2563eb;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:15px 25px;
+ font-size:17px;
+}
+.task{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:14px 0;
+ border-bottom:1px solid #eee;
+ font-size:17px;
+}
+.task span{flex:1;overflow-wrap:anywhere}
+.task.done span{
+ text-decoration:line-through;
+ color:#888;
+}
+.delete{
+ background:#fee2e2;
+ color:#dc2626;
+ border:0;
+ border-radius:8px;
+ padding:9px 12px;
+}
+.task input{width:20px;margin:0}
+footer{text-align:center;color:#64748b;padding:25px}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>❤️ JibonSathi</h1>
-  <p id="welcome">আপনার প্রতিদিনের সঙ্গী</p>
-  <button onclick="changeLang()">বাংলা / English</button>
+<h1>❤️ JibonSathi</h1>
+<p id="subtitle">আপনার প্রতিদিনের সঙ্গী</p>
+<button id="language" onclick="changeLang()">বাংলা / English</button>
 </header>
 
 <main>
-  <div class="card">
-    <h2 id="title">স্বাগতম!</h2>
-    <p id="description">আপনার দৈনন্দিন কাজগুলো এখানে লিখে রাখুন।</p>
-  </div>
+<div class="card">
+<h2 id="welcome">স্বাগতম!</h2>
+<p id="description">আপনার দৈনন্দিন কাজগুলো এখানে লিখে রাখুন।</p>
+</div>
 
-  <div class="card">
-    <h3 id="taskTitle">📝 আমার কাজের তালিকা</h3>
-    <input id="taskInput" placeholder="আজ কী কাজ করবেন?">
-    <button onclick="addTask()" id="addButton">কাজ যোগ করুন</button>
-    <ul id="taskList"></ul>
-  </div>
+<div class="card">
+<h2 id="taskTitle">📝 আমার কাজের তালিকা</h2>
+<input id="taskInput" placeholder="আজ কী কাজ করবেন?">
+<button class="add" id="addButton" onclick="addTask()">কাজ যোগ করুন</button>
+<div id="taskList"></div>
+</div>
 </main>
 
-<footer>
-  © 2026 JibonSathi
-</footer>
+<footer>© 2026 JibonSathi</footer>
 
 <script>
-let english = false;
+let english=false;
+let tasks=JSON.parse(localStorage.getItem("jibonTasks")||"[]");
+
+function save(){
+ localStorage.setItem("jibonTasks",JSON.stringify(tasks));
+}
+
+function render(){
+ const list=document.getElementById("taskList");
+ list.innerHTML="";
+ tasks.forEach((task,index)=>{
+  const row=document.createElement("div");
+  row.className="task"+(task.done?" done":"");
+
+  const check=document.createElement("input");
+  check.type="checkbox";
+  check.checked=task.done;
+  check.onchange=()=>{
+   tasks[index].done=check.checked;
+   save();render();
+  };
+
+  const name=document.createElement("span");
+  name.textContent=task.text;
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent=english?"Delete":"মুছুন";
+  del.onclick=()=>{
+   tasks.splice(index,1);
+   save();render();
+  };
+
+  row.append(check,name,del);
+  list.appendChild(row);
+ });
+}
 
 function addTask(){
-  const input = document.getElementById("taskInput");
-  if(!input.value.trim()) return;
-
-  const li = document.createElement("li");
-  li.textContent = input.value;
-  document.getElementById("taskList").appendChild(li);
-  input.value = "";
+ const input=document.getElementById("taskInput");
+ const value=input.value.trim();
+ if(!value)return;
+ tasks.push({text:value,done:false});
+ save();
+ input.value="";
+ render();
 }
+
+document.getElementById("taskInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")addTask();
+});
 
 function changeLang(){
-  english = !english;
-
-  document.getElementById("welcome").textContent =
-    english ? "Your Daily Companion" : "আপনার প্রতিদিনের সঙ্গী";
-
-  document.getElementById("title").textContent =
-    english ? "Welcome!" : "স্বাগতম!";
-
-  document.getElementById("description").textContent =
-    english ? "Keep your daily tasks here." :
-    "আপনার দৈনন্দিন কাজগুলো এখানে লিখে রাখুন।";
-
-  document.getElementById("taskTitle").textContent =
-    english ? "📝 My Task List" : "📝 আমার কাজের তালিকা";
-
-  document.getElementById("taskInput").placeholder =
-    english ? "What will you do today?" : "আজ কী কাজ করবেন?";
-
-  document.getElementById("addButton").textContent =
-    english ? "Add Task" : "কাজ যোগ করুন";
+ english=!english;
+ document.getElementById("subtitle").textContent=
+ english?"Your Daily Companion":"আপনার প্রতিদিনের সঙ্গী";
+ document.getElementById("welcome").textContent=
+ english?"Welcome!":"স্বাগতম!";
+ document.getElementById("description").textContent=
+ english?"Keep your daily tasks here.":"আপনার দৈনন্দিন কাজগুলো এখানে লিখে রাখুন।";
+ document.getElementById("taskTitle").textContent=
+ english?"📝 My Task List":"📝 আমার কাজের তালিকা";
+ document.getElementById("taskInput").placeholder=
+ english?"What will you do today?":"আজ কী কাজ করবেন?";
+ document.getElementById("addButton").textContent=
+ english?"Add Task":"কাজ যোগ করুন";
+ render();
 }
+render();
 </script>
-
 </body>
 </html>
